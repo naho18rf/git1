@@ -177,7 +177,7 @@ export function MapaSimbiosis() {
                 return (
                   <img
                     key={`${zoom}-${tileX}-${tileY}`}
-                    src={`https://openstreetmap.org{zoom}/${tileX}/${tileY}.png`}
+                    src={`https://tile.openstreetmap.org/${zoom}/${tileX}/${tileY}.png`}
                     alt=""
                     referrerPolicy="no-referrer"
                     onError={(e) => {
@@ -203,6 +203,16 @@ export function MapaSimbiosis() {
               <MapPin className="h-5 w-5" />
             </div>
           </div>
+
+          {/* Atribución obligatoria de OpenStreetMap */}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="absolute bottom-1 left-1 rounded bg-white/85 px-1.5 py-0.5 text-[10px] text-primary-deep hover:underline"
+          >
+            © Colaboradores de OpenStreetMap
+          </a>
 
           {/* Controles de zoom */}
           <div className="absolute top-3 right-3 flex flex-col gap-1">
