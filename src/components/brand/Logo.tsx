@@ -1,14 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { Sprout } from "lucide-react";
 
+import florLogo from "@/assets/logo-flor.svg";
 import { cn } from "@/lib/utils";
 
+/** Flor de retazos de Remanente (símbolo de la marca). */
 export function LogoMark({ className }: { className?: string | undefined }) {
   return (
-    <Sprout
-      className={cn("h-5 w-5 shrink-0 text-primary", className)}
-      strokeWidth={1.5}
+    <img
+      src={florLogo}
+      alt=""
       aria-hidden="true"
+      draggable={false}
+      className={cn("h-9 w-9 shrink-0", className)}
     />
   );
 }
@@ -20,12 +23,14 @@ export function Logo({ to = "/", tone = "default" }: { to?: "/" | "/panel"; tone
       className="group inline-flex min-h-11 items-center gap-2.5 rounded-sm"
       aria-label="Remanente, inicio"
     >
-      <span className={cn(
-        "grid h-9 w-9 place-items-center rounded-full",
-        tone === "light" ? "bg-deep-foreground/10" : "bg-mint",
-      )}>
-        <LogoMark className={tone === "light" ? "text-mint" : undefined} />
-      </span>
+      {tone === "light" ? (
+        // Sobre fondos verdes oscuros, la flor va sobre un círculo marfil para que se vea completa.
+        <span className="grid h-10 w-10 place-items-center rounded-full bg-ivory">
+          <LogoMark className="h-8 w-8" />
+        </span>
+      ) : (
+        <LogoMark className="h-10 w-10" />
+      )}
       <span
         className={cn(
           "font-display text-[26px] leading-none font-medium tracking-[-0.02em]",
