@@ -3,6 +3,7 @@ import { convertToModelMessages, type UIMessage } from "ai";
 
 import type { Database, Json } from "@/integrations/supabase/types";
 
+import { LIMITE_EMPRESA, respuestaDemasiadosMensajes, revisarLimite } from "./limite-uso.server.ts";
 import { SYSTEM_PROMPT } from "./prompt.server.ts";
 import { createResponsesCall } from "./responses.ts";
 
@@ -79,6 +80,9 @@ export async function handleChat(request: Request): Promise<Response> {
     );
   }
   const { supabase, userId } = auth;
+
+  const limite = revisarLimite(`user:${userId}`, LIMITE_EMPRESA);
+  if (!limite.permitido) return respuestaDemasiadosMensajes(limite.reintentarEnSeg);
 
   let body: { messages?: UIMessage[]; conversacionId?: string };
   try {

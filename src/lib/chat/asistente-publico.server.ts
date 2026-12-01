@@ -1,5 +1,12 @@
 import { convertToModelMessages, type UIMessage } from "ai";
 
+import {
+  claveVisitante,
+  LIMITE_PUBLICO_GLOBAL,
+  LIMITE_PUBLICO_POR_VISITANTE,
+  respuestaDemasiadosMensajes,
+  revisarLimite,
+} from "./limite-uso.server.ts";
 import { SYSTEM_PROMPT_PUBLICO } from "./prompt.server.ts";
 import { createResponsesCall } from "./responses.ts";
 
@@ -38,6 +45,11 @@ function limpiarMensajes(raw: unknown): UIMessage[] | null {
 }
 
 export async function handleChatPublico(request: Request): Promise<Response> {
+  const porVisitante = revisarLimite(claveVisitante(request), LIMITE_PUBLICO_POR_VISITANTE);
+  if (!porVisitante.permitido) return respuestaDemasiadosMensajes(porVisitante.reintentarEnSeg);
+  const global = revisarLimite("global:publico", LIMITE_PUBLICO_GLOBAL);
+  if (!global.permitido) return respuestaDemasiadosMensajes(global.reintentarEnSeg);
+
   let body: { messages?: unknown };
   try {
     body = await request.json();
