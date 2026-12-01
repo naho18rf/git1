@@ -8,6 +8,13 @@ describe("prompt del asistente", () => {
     expect(SYSTEM_PROMPT).toContain("CHARLA LIGERA");
   });
 
+  it("responde las preguntas simples y vuelve a Remanente", () => {
+    expect(SYSTEM_PROMPT).toContain("PREGUNTAS GENERALES");
+    expect(SYSTEM_PROMPT).toContain("cuánto es 1+1");
+    expect(SYSTEM_PROMPT).toMatch(/nunca digas "no es lo mío"/);
+    expect(SYSTEM_PROMPT).not.toMatch(/no es lo tuyo/);
+  });
+
   it("sigue prohibiendo el humor en temas serios", () => {
     expect(SYSTEM_PROMPT).toContain("CUÁNDO NO USAR HUMOR");
     expect(SYSTEM_PROMPT).toMatch(/dinero o pagos/);
