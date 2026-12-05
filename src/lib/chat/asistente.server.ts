@@ -128,7 +128,7 @@ export async function handleChat(request: Request): Promise<Response> {
         conversacion_id: conversacionId,
         message_id: ultimo.id,
         role: "user",
-        parts: ultimo.parts as unknown as Json,
+        parts: ultimo.parts as unknown as NonNullable<Json>,
       });
       if (error) {
         console.error("[chat] error al guardar el mensaje", error);
@@ -168,7 +168,7 @@ export async function handleChat(request: Request): Promise<Response> {
         conversacion_id: conversacionId,
         message_id: responseMessage.id,
         role: "assistant",
-        parts: responseMessage.parts as unknown as Json,
+        parts: responseMessage.parts as unknown as NonNullable<Json>,
       });
       if (error) console.error("[chat] no se pudo guardar la respuesta", error);
       await supabase

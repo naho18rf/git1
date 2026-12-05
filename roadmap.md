@@ -73,6 +73,12 @@
 - [x] Verificado en el navegador: guardar → recargar → sigue ahí; la cifra sube a 100% con 1 respuesta y vuelve a "Aún sin datos" al quitarla
 - [x] Pruebas: 99 pasan. Typecheck y compilación: sin errores
 
+## Hecho (iteración 10 — seguridad)
+
+- [x] Confirmación de correo obligatoria y protección contra contraseñas filtradas activada
+- [x] RLS de todas las tablas y políticas de ambos buckets revisadas: sin acceso crítico entre empresas ni buckets públicos
+- [ ] Limitar las URLs de redirección a publicada y vista previa — requiere edición de la usuaria en Auth settings → Advanced
+
 ## Próximo
 
 - [ ] Verificación de empresas con SUNAT
