@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      alertas_preferencias: {
+        Row: {
+          categorias: string[]
+          empresa_id: string
+          vistas_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          categorias?: string[]
+          empresa_id: string
+          vistas_at?: string
+        }
+        Update: {
+          categorias?: string[]
+          empresa_id?: string
+          vistas_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alertas_preferencias_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: true
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       analisis_merma: {
         Row: {
           aviso_manejo: string | null
@@ -28,10 +55,11 @@ export type Database = {
           nombre_material: string
           recomendaciones: string
           ruta_foto: string
-          rutas_fotos: Json
+          rutas_fotos: NonNullable<Json>
           updated_at: string
-          usos_posibles: Json
+          usos_posibles: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           aviso_manejo?: string | null
           categoria?: string | null
@@ -45,9 +73,9 @@ export type Database = {
           nombre_material: string
           recomendaciones: string
           ruta_foto: string
-          rutas_fotos?: Json
+          rutas_fotos?: NonNullable<Json>
           updated_at?: string
-          usos_posibles?: Json
+          usos_posibles?: NonNullable<Json>
         }
         Update: {
           aviso_manejo?: string | null
@@ -62,9 +90,9 @@ export type Database = {
           nombre_material?: string
           recomendaciones?: string
           ruta_foto?: string
-          rutas_fotos?: Json
+          rutas_fotos?: NonNullable<Json>
           updated_at?: string
-          usos_posibles?: Json
+          usos_posibles?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -87,6 +115,7 @@ export type Database = {
           tipo: string
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           empresa_id: string
@@ -132,6 +161,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -154,15 +184,16 @@ export type Database = {
           created_at: string
           id: string
           message_id: string | null
-          parts: Json
+          parts: NonNullable<Json>
           role: string
         }
+        ComputedFields: never
         Insert: {
           conversacion_id: string
           created_at?: string
           id?: string
           message_id?: string | null
-          parts: Json
+          parts: NonNullable<Json>
           role: string
         }
         Update: {
@@ -170,7 +201,7 @@ export type Database = {
           created_at?: string
           id?: string
           message_id?: string | null
-          parts?: Json
+          parts?: NonNullable<Json>
           role?: string
         }
         Relationships: [
@@ -192,6 +223,7 @@ export type Database = {
           id: string
           usado_at: string | null
         }
+        ComputedFields: never
         Insert: {
           codigo: string
           created_at?: string
@@ -227,9 +259,10 @@ export type Database = {
           lote_id: string
           numero: string
           operacion_id: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
           vendedora_id: string
         }
+        ComputedFields: never
         Insert: {
           compradora_id: string
           emitida_at?: string
@@ -238,7 +271,7 @@ export type Database = {
           lote_id: string
           numero: string
           operacion_id: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
           vendedora_id: string
         }
         Update: {
@@ -249,7 +282,7 @@ export type Database = {
           lote_id?: string
           numero?: string
           operacion_id?: string
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           vendedora_id?: string
         }
         Relationships: [
@@ -298,6 +331,7 @@ export type Database = {
           terminos_aceptados_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           correo?: string | null
           created_at?: string
@@ -337,6 +371,7 @@ export type Database = {
           orden: number
           ruta_storage: string
         }
+        ComputedFields: never
         Insert: {
           captura_en_vivo?: boolean
           created_at?: string
@@ -382,6 +417,7 @@ export type Database = {
           publicado_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           categoria: string
           codigo?: string
@@ -449,6 +485,7 @@ export type Database = {
           recogida: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           aceptada_at?: string | null
           agua_ahorrada_l?: number
@@ -523,6 +560,7 @@ export type Database = {
           motivo: string
           reportado_por_empresa_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           detalle?: string | null
@@ -558,12 +596,43 @@ export type Database = {
           },
         ]
       }
+      suscripciones: {
+        Row: {
+          empresa_id: string
+          plan: string
+          updated_at: string
+          vence_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          empresa_id: string
+          plan: string
+          updated_at?: string
+          vence_at?: string | null
+        }
+        Update: {
+          empresa_id?: string
+          plan?: string
+          updated_at?: string
+          vence_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suscripciones_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: true
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -617,7 +686,7 @@ export type Database = {
         }[]
       }
       foto_es_publica: { Args: { _ruta: string }; Returns: boolean }
-      generar_codigo_lote: { Args: never; Returns: string }
+      generar_codigo_lote: { Args: Record<PropertyKey, never>; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -630,14 +699,14 @@ export type Database = {
         Returns: string
       }
       impacto_liderazgo_femenino: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           empresas_dirigidas_mujeres: number
           empresas_que_respondieron: number
         }[]
       }
       impacto_publico: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           agua_ahorrada_l: number
           co2e_evitado_kg: number
@@ -663,7 +732,7 @@ export type Database = {
         }[]
       }
       mercado_lotes: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           categoria: string
           codigo: string
