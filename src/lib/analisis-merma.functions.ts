@@ -1,3 +1,4 @@
+import { desdeHace24Horas, MENSAJE_LIMITE_ANALISIS, superaLimiteAnalisis } from "./analisis-limite";
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -67,6 +68,13 @@ export const analizarMerma = createServerFn({ method: "POST" })
       .eq("id", context.userId)
       .maybeSingle();
     if (!empresa) throw new Error("Completa primero el registro de tu empresa.");
+
+    const { count: analisisRecientes } = await context.supabase
+      .from("analisis_merma")
+      .select("id", { count: "exact", head: true })
+      .eq("empresa_id", context.userId)
+      .gte("created_at", desdeHace24Horas());
+    if (superaLimiteAnalisis(analisisRecientes ?? 0)) throw new Error(MENSAJE_LIMITE_ANALISIS);
 
     const preparadas = await Promise.all(
       fotos.map(async (foto) => {

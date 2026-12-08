@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { aVerificacionPublica, esNumeroConstancia } from "./constancia";
+import { inicioDeMesLima, LIMITE_CONEXIONES_ACTIVO, mensajeLimiteConexiones, planEfectivo, superaLimiteConexiones } from "./conexiones";
 import { accionSchema, datosOtraEmpresa, MAX_SOLICITUDES_PENDIENTES, solicitarSchema, type EstadoTrato } from "./tratos-reglas";
 
 const MENSAJES_SEGUROS = ["disponible", "propio", "activa", "solicitudes pendientes", "registro", "No encontramos", "no está disponible en el estado"];
@@ -13,6 +14,19 @@ function errorAmable(message: string, fallback: string): never {
 
 export const solicitarLote = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => solicitarSchema.parse(v)).handler(async ({ data, context }) => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  if (LIMITE_CONEXIONES_ACTIVO) {
+    const [{ data: suscripcion }, { count: usadas }] = await Promise.all([
+      supabaseAdmin.from("suscripciones").select("plan, vence_at").eq("empresa_id", context.userId).maybeSingle(),
+      supabaseAdmin
+        .from("operaciones")
+        .select("id", { count: "exact", head: true })
+        .eq("empresa_compradora_id", context.userId)
+        .gte("created_at", inicioDeMesLima())
+        .not("estado", "in", "(rechazada,cancelada)"),
+    ]);
+    const plan = planEfectivo(suscripcion);
+    if (superaLimiteConexiones(plan, usadas ?? 0)) throw new Error(mensajeLimiteConexiones(plan));
+  }
   const { error } = await supabaseAdmin.rpc("solicitar_lote_validado", { p_empresa: context.userId, p_lote: data.loteId, p_mensaje: data.mensaje, p_recogida: data.recogida, p_max_pendientes: MAX_SOLICITUDES_PENDIENTES });
   if (error) errorAmable(error.message, "No pudimos enviar la solicitud. Inténtalo de nuevo.");
   return { ok: true };
