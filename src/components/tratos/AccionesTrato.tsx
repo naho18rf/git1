@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { descargarConstanciaPdf } from "@/lib/constancia-pdf";
 import type { Trato } from "@/lib/tratos";
 import { accionTrato } from "@/lib/tratos.functions";
-import { accionesDisponibles, enlaceWhatsApp, type AccionTrato } from "@/lib/tratos-reglas";
+import { accionesDisponibles, enlaceWhatsApp, mensajeWhatsAppTrato, type AccionTrato } from "@/lib/tratos-reglas";
 
 const LABEL = { aceptar: "Aceptar", rechazar: "Rechazar", cancelar: "Cancelar trato", entregar: "Entregué el material" } as const;
 
@@ -81,7 +81,7 @@ export function AccionesTrato({ trato }: { trato: Trato }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const acciones = accionesDisponibles(trato.estado, trato.rol);
-  const wa = trato.otra.contacto ? enlaceWhatsApp(trato.otra.telefono) : null;
+  const wa = trato.otra.contacto ? enlaceWhatsApp(trato.otra.telefono, mensajeWhatsAppTrato(trato.lote)) : null;
   const qrId = `qr-constancia-${trato.id}`;
 
   async function ejecutar(a: keyof typeof LABEL) {

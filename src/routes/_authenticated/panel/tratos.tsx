@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AccionesTrato } from "@/components/tratos/AccionesTrato";
+import { ResumenConexiones } from "@/components/tratos/ResumenConexiones";
 import { TarjetaPrimerLote } from "@/components/tratos/TarjetaPrimerLote";
 import { avisosTratosQuery, marcarAvisosLeidos } from "@/lib/avisos";
 import { fechaLima } from "@/lib/lotes";
@@ -52,6 +53,7 @@ function TratosPage() {
         Sigue tus solicitudes y entregas. Los datos de contacto se comparten solo cuando el trato se
         acepta.
       </p>
+      <ResumenConexiones userId={user.id} />
       {avisos.length > 0 && (
         <section className="surface-card mt-8 p-5 md:p-6" aria-labelledby="titulo-avisos-tratos">
           <div className="flex items-center gap-3">

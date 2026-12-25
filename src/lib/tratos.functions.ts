@@ -4,13 +4,16 @@ import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { aVerificacionPublica, esNumeroConstancia } from "./constancia";
-import { inicioDeMesLima, LIMITE_CONEXIONES_ACTIVO, mensajeLimiteConexiones, planEfectivo, superaLimiteConexiones } from "./conexiones";
+import { inicioDeMesLima, LIMITE_CONEXIONES_ACTIVO, limiteConexiones, mensajeLimiteConexiones, planEfectivo, superaLimiteConexiones } from "./conexiones";
 import { accionSchema, datosOtraEmpresa, MAX_SOLICITUDES_PENDIENTES, solicitarSchema, type EstadoTrato } from "./tratos-reglas";
 
 const MENSAJES_SEGUROS = ["disponible", "propio", "activa", "solicitudes pendientes", "registro", "No encontramos", "no está disponible en el estado"];
 function errorAmable(message: string, fallback: string): never {
   throw new Error(MENSAJES_SEGUROS.some((m) => message.includes(m)) ? message : fallback);
 }
+
+/** Filtro de PostgREST equivalente a `cuentaComoConexion`: aceptado alguna vez, o aún sin rechazar ni cancelar. */
+const FILTRO_CONEXION_USADA = "estado.not.in.(rechazada,cancelada),aceptada_at.not.is.null";
 
 export const solicitarLote = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => solicitarSchema.parse(v)).handler(async ({ data, context }) => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -22,7 +25,7 @@ export const solicitarLote = createServerFn({ method: "POST" }).middleware([requ
         .select("id", { count: "exact", head: true })
         .eq("empresa_compradora_id", context.userId)
         .gte("created_at", inicioDeMesLima())
-        .not("estado", "in", "(rechazada,cancelada)"),
+        .or(FILTRO_CONEXION_USADA),
     ]);
     const plan = planEfectivo(suscripcion);
     if (superaLimiteConexiones(plan, usadas ?? 0)) throw new Error(mensajeLimiteConexiones(plan));
@@ -94,4 +97,26 @@ export const verificarConstancia = createServerFn({ method: "GET" }).inputValida
   const fila = data?.[0];
   // Solo datos mínimos: sin RUC, correos, teléfonos ni representantes.
   return fila ? aVerificacionPublica(fila) : null;
+});
+
+/** Contadores del panel: conexiones usadas este mes (como compradora) y tratos completados en total. */
+export const resumenConexiones = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const uid = context.userId;
+  const [{ data: suscripcion }, { count: usadas }, { count: totales }] = await Promise.all([
+    supabaseAdmin.from("suscripciones").select("plan, vence_at").eq("empresa_id", uid).maybeSingle(),
+    supabaseAdmin
+      .from("operaciones")
+      .select("id", { count: "exact", head: true })
+      .eq("empresa_compradora_id", uid)
+      .gte("created_at", inicioDeMesLima())
+      .or(FILTRO_CONEXION_USADA),
+    supabaseAdmin
+      .from("operaciones")
+      .select("id", { count: "exact", head: true })
+      .eq("estado", "completada")
+      .or(`empresa_vendedora_id.eq.${uid},empresa_compradora_id.eq.${uid}`),
+  ]);
+  const plan = planEfectivo(suscripcion);
+  return { plan, usadas: usadas ?? 0, limite: limiteConexiones(plan), limiteActivo: LIMITE_CONEXIONES_ACTIVO, tratosTotales: totales ?? 0 };
 });

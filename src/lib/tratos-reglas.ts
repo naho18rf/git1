@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { nombreCategoria } from "./materiales";
 
 /** Solicitudes pendientes permitidas a la vez para empresas sin ningún trato completado. */
 export const MAX_SOLICITUDES_PENDIENTES = 3;
@@ -87,10 +88,17 @@ export function contarPendientes(tratos: { estado: EstadoTrato; rol: RolTrato }[
   return tratos.filter((t) => esperaMiAccion(t.estado, t.rol)).length;
 }
 
-export function enlaceWhatsApp(telefono: string | null | undefined) {
+export function enlaceWhatsApp(telefono: string | null | undefined, mensaje?: string) {
   const digitos = (telefono ?? "").replace(/\D/g, "");
   if (!digitos) return null;
-  return `https://wa.me/${digitos.length === 9 ? `51${digitos}` : digitos}`;
+  const base = `https://wa.me/${digitos.length === 9 ? `51${digitos}` : digitos}`;
+  return mensaje ? `${base}?text=${encodeURIComponent(mensaje)}` : base;
+}
+
+/** Mensaje inicial de WhatsApp con el código del lote, para que ambas partes sepan de qué trato hablan. */
+export function mensajeWhatsAppTrato(lote: { codigo: string; categoria: string; peso_kg: number } | null | undefined) {
+  if (!lote) return undefined;
+  return `Hola, te escribo por el lote ${lote.codigo} (${nombreCategoria(lote.categoria)}, ${lote.peso_kg} kg) en Remanente. ¿Coordinamos la entrega?`;
 }
 
 export const solicitarSchema = z.object({
