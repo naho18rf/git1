@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { RegistroRespaldo } from "@/components/premium/RegistroRespaldo";
 import { Button } from "@/components/ui/button";
 import { fechaLima } from "@/lib/lotes";
 import { CLAVES_MATERIALES, nombreCategoria } from "@/lib/materiales";
@@ -131,6 +132,8 @@ function PremiumPage() {
           Descargar PDF
         </Button>
       </section>
+
+      <RegistroRespaldo />
     </div>
   );
 }
